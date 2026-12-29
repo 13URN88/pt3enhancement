@@ -1,0 +1,14 @@
+RewriteEngine On
+RewriteRule ^(core|views|models|controllers)(/|$) - [F,L,NC]
+
+# Serve existing files and directories directly.
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Use the explicit URL prefix for the university deployment.
+RewriteCond %{REQUEST_URI} ^/users/a217134/enhancement/
+RewriteRule ^(.*)$ /users/a217134/enhancement/index.php?url=$1 [QSA,L]
+
+# Use the local project directory for Laragon routes.
+RewriteRule ^(.*)$ index.php?url=$1 [QSA,L]
