@@ -43,7 +43,11 @@ class AuthController extends Controller
         ];
         $_SESSION['logout_token'] = bin2hex(random_bytes(32));
 
-        header('Location: ' . BASE_URL, true, 303);
+        $destination = $_SESSION['staff']['role'] === 'admin'
+            ? BASE_URL
+            : BASE_URL . 'productcontroller';
+
+        header('Location: ' . $destination, true, 303);
         exit;
     }
 

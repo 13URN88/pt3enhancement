@@ -17,6 +17,14 @@
                 </div>
             </div>
  
+<script>
+window.addEventListener('pageshow', (event) => {
+    if (event.persisted) {
+        window.location.reload();
+    }
+});
+</script>
+
 <?php require_once 'footer.php'; ?>
  
  

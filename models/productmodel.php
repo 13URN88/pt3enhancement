@@ -71,7 +71,7 @@ public function update($data) {
         fld_product_warranty_period = :warranty_period,
         fld_product_compatibility = :compatibility,
         fld_product_quantity = :product_quantity,
-        fld_product_image = :product_image
+                fld_product_image = COALESCE(:product_image, fld_product_image)
     WHERE fld_product_num = :original_product_num";
  
     $stmt = $this->db->prepare($sql);
@@ -84,7 +84,7 @@ public function update($data) {
     $warranty_period   = ($data['warranty_period'] ?? '') ?: null;
     $compatibility     = $data['compatibility'];
     $product_quantity  = $data['product_quantity'];
-    $product_image     = $data['product_image'] ?? '';
+    $product_image = $data['product_image'] ?? null;
  
     $stmt->bindValue(':original_product_num', $original_product_num, PDO::PARAM_STR);
     $stmt->bindValue(':new_product_num',   $new_product_num,   PDO::PARAM_STR);
@@ -94,7 +94,7 @@ public function update($data) {
     $stmt->bindValue(':warranty_period',   $warranty_period,   PDO::PARAM_STR);
     $stmt->bindValue(':compatibility',     $compatibility,     PDO::PARAM_STR);
     $stmt->bindValue(':product_quantity',  $product_quantity,  PDO::PARAM_INT);
-    $stmt->bindValue(':product_image',     $product_image,     PDO::PARAM_STR);
+        $stmt->bindValue(':product_image', $product_image, $product_image === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
  
     $result = $stmt->execute();
  

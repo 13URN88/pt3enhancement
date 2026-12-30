@@ -69,7 +69,7 @@ ob_start();
         </div>
         <hr>
         <div class="table-responsive">
-            <table class="table table-striped table-hover">
+            <table class="table table-striped table-hover js-data-table">
                 <thead class="table-dark"><tr><th>Order No.</th><th>Date</th><th>Staff</th><th>Customer</th><th>Actions</th></tr></thead>
                 <tbody>
                     <?php if (!empty($orders)): ?>
@@ -88,7 +88,7 @@ ob_start();
                             </tr>
                         <?php endforeach; ?>
                     <?php else: ?>
-                        <tr><td colspan="5" class="text-center">No orders found</td></tr>
+                        
                     <?php endif; ?>
                 </tbody>
             </table>

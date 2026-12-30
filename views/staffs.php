@@ -125,7 +125,7 @@ $selectedRole = $astaff['fld_staff_role'] ?? 'staff';
         <hr>
 
         <div class="table-responsive">
-            <table class="table table-striped table-hover">
+            <table class="table table-striped table-hover js-data-table">
 
                 <thead class="table-dark">
                     <tr>
@@ -157,9 +157,7 @@ $selectedRole = $astaff['fld_staff_role'] ?? 'staff';
                             </tr>
                         <?php endforeach; ?>
                     <?php else: ?>
-                        <tr>
-                            <td colspan="5" class="text-center">No staff members found</td>
-                        </tr>
+                        
                     <?php endif; ?>
 
                 </tbody>

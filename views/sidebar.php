@@ -1,3 +1,4 @@
+<?php $staffRole = $_SESSION['staff']['role'] ?? ''; ?>
       <div id="mySidebar" class="col-auto bg-dark text-white offcanvas-lg offcanvas-start">
         <div class="p-4">
           <a href="#" class="navbar-brand">
@@ -9,6 +10,7 @@
           <hr>
            
           <ul class="mynav nav nav-pills flex-column">
+            <?php if (in_array($staffRole, rolesForRoute('', 'index') ?? [], true)): ?>
             <li class="nav-item mb-3 mt-2">
               <a href="<?= BASE_URL ?>" class="text-decoration-none text-white">
                 <i class="bi bi-house-fill me-2"></i>
@@ -21,6 +23,7 @@
                 Dashboard
               </a>
             </li>
+            <?php endif; ?>
            
             <!-- Products -->
               <li class="nav-item mb-3">
@@ -30,12 +33,14 @@
               </a>
             </li>
             <!-- Customers -->
+            <?php if (in_array($staffRole, rolesForRoute('customercontroller', 'index') ?? [], true)): ?>
             <li class="nav-item mb-3">
               <a href="<?= BASE_URL ?>customercontroller/" class="text-decoration-none text-white">
                 <i class="bi bi-cart-plus me-2"></i>
                 Customers
               </a>
             </li>
+            <?php endif; ?>
             <!-- Orders -->
             <li class="nav-item mb-3">
               <a href="<?= BASE_URL ?>ordercontroller/" class="text-decoration-none text-white">
@@ -44,12 +49,14 @@
               </a>
             </li>
             <!-- Staffs -->
+            <?php if (in_array($staffRole, rolesForRoute('staffcontroller', 'index') ?? [], true)): ?>
             <li class="nav-item mb-3">
               <a href="<?= BASE_URL ?>staffcontroller/" class="text-decoration-none text-white">
                 <i class="bi bi-person-badge-fill me-2"></i>
                 Staffs
               </a>
             </li>
+            <?php endif; ?>
             
             <!-- Add more menus -->
           </ul>

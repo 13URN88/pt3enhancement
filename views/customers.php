@@ -113,7 +113,7 @@ ob_start();
         <hr>
 
         <div class="table-responsive">
-            <table class="table table-striped table-hover">
+            <table class="table table-striped table-hover js-data-table">
 
                 <thead class="table-dark">
                     <tr>
@@ -147,9 +147,7 @@ ob_start();
                             </tr>
                         <?php endforeach; ?>
                     <?php else: ?>
-                        <tr>
-                            <td colspan="6" class="text-center">No customers found</td>
-                        </tr>
+                        
                     <?php endif; ?>
 
                 </tbody>

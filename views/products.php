@@ -1,5 +1,11 @@
 <?php
 ob_start();
+$staffRole = $_SESSION['staff']['role'] ?? '';
+$isEditing = ($originalProductNum ?? '') !== '';
+$formAction = $isEditing ? 'update' : 'save';
+$canSaveProduct = in_array($staffRole, rolesForRoute('productcontroller', $formAction) ?? [], true);
+$canEditProduct = in_array($staffRole, rolesForRoute('productcontroller', 'edit') ?? [], true);
+$canDeleteProduct = in_array($staffRole, rolesForRoute('productcontroller', 'delete') ?? [], true);
 ?>
 
 <div class="card shadow border-0 border-start border-5 border-primary mb-4">
@@ -9,6 +15,7 @@ ob_start();
     </div>
 </div>
 
+<?php if ($canSaveProduct): ?>
 <div class="card shadow-sm mb-4">
     <div class="card-body">
  
@@ -16,7 +23,7 @@ ob_start();
             <div class="col">
                 <h5 class="mb-0">
                     <i class="bi bi-pencil-square text-primary me-2"></i>
-                    <?php echo isset($aproduct) ? 'Edit Product' : 'Product Form'; ?>
+                    <?php echo $isEditing ? 'Edit Product' : 'Product Form'; ?>
                 </h5>
                 <small class="text-muted">Fill in the details of a product</small>
             </div>
@@ -27,9 +34,14 @@ ob_start();
          
         <hr>
  
-      <form action="<?= BASE_URL ?>productcontroller/<?= isset($aproduct) ? 'update' : 'save' ?>" method="post" id="product-form" class="needs-validation" novalidate>
-            <?php if (isset($aproduct)): ?>
-                <input type="hidden" name="original_product_num" value="<?= htmlspecialchars($originalProductNum ?? $aproduct['fld_product_num']) ?>">
+        <?php if (!empty($formError)): ?>
+            <div class="alert alert-danger" role="alert"><?= htmlspecialchars($formError) ?></div>
+        <?php endif; ?>
+
+        <form action="<?= BASE_URL ?>productcontroller/<?= $formAction ?>" method="post"
+              enctype="multipart/form-data" id="product-form" class="needs-validation" novalidate>
+            <?php if ($isEditing): ?>
+                <input type="hidden" name="original_product_num" value="<?= htmlspecialchars($originalProductNum) ?>">
             <?php endif; ?>
             <div class="row g-3">
                 <div class="col-md-3">
@@ -100,8 +112,13 @@ ob_start();
                     <div class="invalid-feedback">Please enter a quantity (0 or more).</div>
                 </div>
                 <div class="col-md-3">
-                    <label for="product_image" class="form-label">Image</label>
-                    <input name="product_image" id="product_image" type="text" class="form-control" placeholder="Enter image filename" value="<?= htmlspecialchars($aproduct['fld_product_image'] ?? '') ?>">
+                                      <label for="product_image" class="form-label">Image</label>
+                    <input name="product_image" id="product_image" type="file" class="form-control"
+                           accept=".jpg,.jpeg,.png,.webp">
+                    <div class="form-text">
+                        JPG, PNG or WebP. Up to 5 MB.
+                        <?php if ($isEditing): ?>Leave blank to keep your current image.<?php endif; ?>
+                    </div>
                 </div>
             </div>
              
@@ -109,7 +126,7 @@ ob_start();
              
             <div>
                 <button type="submit" class="btn btn-primary">
-                    <i class="bi bi-save me-1"></i><?= isset($aproduct) ? 'Update' : 'Create' ?>
+                    <i class="bi bi-save me-1"></i><?= $isEditing ? 'Update' : 'Create' ?>
                 </button>
                 <button type="reset" class="btn btn-secondary">
                     <i class="bi bi-arrow-counterclockwise me-1"></i>Clear
@@ -120,6 +137,7 @@ ob_start();
         
     </div>
 </div>
+<?php endif; ?>
 
 products 
 <div class="card shadow-sm">
@@ -141,7 +159,7 @@ products
         <hr>
  
         <div class="table-responsive">
-            <table class="table table-striped table-hover">
+            <table class="table table-striped table-hover js-data-table">
                 <thead class="table-dark">
                     <tr>
                         <th>Product ID</th>
@@ -156,13 +174,25 @@ products
       <?php foreach ($products as $product): ?>
           <tr>
               <td><?php echo htmlspecialchars($product['fld_product_num']); ?></td>
-              <td><?php echo htmlspecialchars($product['fld_product_name']); ?></td>
-              <td>RM <?= number_format((float) $product['fld_product_price'], 2) ?></td>
+                            <td>
+                  <?php $image = $product['fld_product_image'] ?? ''; ?>
+                  <a href="<?= BASE_URL ?>productcontroller/details/<?= rawurlencode($product['fld_product_num']) ?>">
+                      <?php if ($image !== ''): ?>
+                          <img src="<?= BASE_URL ?>images/<?= rawurlencode($image) ?>"
+                               alt="" class="rounded me-2" width="56" height="56"
+                               style="object-fit: cover;" loading="lazy">
+                      <?php endif; ?>
+                      <?= htmlspecialchars($product['fld_product_name']) ?>
+                  </a>
+              </td>
+              <td data-order="<?= (float) $product['fld_product_price'] ?>">RM <?= number_format((float) $product['fld_product_price'], 2) ?></td>
               <td><?php echo htmlspecialchars($product['fld_product_brand']); ?></td>
               <td>
+                  <?php if ($canEditProduct): ?>
                   <a href="<?= BASE_URL ?>productcontroller/edit/<?= rawurlencode($product['fld_product_num']) ?>" class="btn btn-sm btn-warning">
                     <i class="bi bi-pencil"></i>
                   </a>
+                  <?php endif; ?>
                  <a href="#" class="btn btn-sm btn-info text-white"
                         data-bs-toggle="modal"
                         data-bs-target="#imageModal"
@@ -170,16 +200,16 @@ products
                         data-product="<?= htmlspecialchars($product['fld_product_num'] . ' - ' . $product['fld_product_name']) ?>">
                      <i class="bi bi-image"></i>
                  </a>
+                  <?php if ($canDeleteProduct): ?>
                   <a href="<?= BASE_URL ?>productcontroller/delete/<?= rawurlencode($product['fld_product_num']) ?>" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete this product?');">
                       <i class="bi bi-trash"></i>
                   </a>
+                  <?php endif; ?>
               </td>
           </tr>
       <?php endforeach; ?>
   <?php else: ?>
-      <tr>
-          <td colspan="5" class="text-center">No products found</td>
-      </tr>
+      
   <?php endif; ?>
                 </tbody>
             </table>

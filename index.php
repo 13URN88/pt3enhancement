@@ -10,8 +10,11 @@ session_start([
     'cookie_path' => BASE_URL,
 ]);
 
+header('Cache-Control: no-store, private');
+
 require_once 'core/controller.php';
 require_once 'core/database.php';
+require_once 'core/access.php';
 
 if (isset($_GET['url']))
     $url = explode('/', rtrim($_GET['url'], '/'));
@@ -27,6 +30,22 @@ else
 if (!$isLoginRoute && empty($_SESSION['staff']['id'])) {
     header('Location: ' . BASE_URL . 'authcontroller', true, 303);
     exit;
+}
+
+if (!$isLoginRoute) {
+    $allowedRoles = rolesForRoute($routeController, $routeAction);
+
+    if ($allowedRoles === null) {
+        http_response_code(404);
+        exit('Page not found.');
+    }
+
+    $role = $_SESSION['staff']['role'] ?? '';
+
+    if (!in_array($role, $allowedRoles, true)) {
+        http_response_code(403);
+        exit('You do not have permission to access this page or perform this action.');
+    }
 }
 
 if (!empty($url[0])) {
